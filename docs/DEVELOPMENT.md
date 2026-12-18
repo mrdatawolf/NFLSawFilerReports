@@ -211,3 +211,25 @@ Live checks: open `/side-grinding`, compare the five-column table against
 `Examples/More/side grinding.png`, apply each/combined filter, bookmark/reset,
 and check scrolling at desktop/mobile widths. Socket-blocked environments can
 validate server-rendered HTML but cannot establish live browser behavior.
+
+## Display settings
+
+The root layout embeds a synchronous head script from `src/lib/display.ts`.
+It validates the browser's `saw-filer.display` JSON and sets theme, resolved mode
+and density on the HTML element before paint. Keep embedded functions self-contained.
+The shared shell watches the OS scheme for Auto. Settings applies choices to
+the same attributes immediately. Storage failures leave the current document
+usable. No preferences travel to the server.
+
+In `src/app/globals.css`, SCADA Dark and Normal are the base tokens. Light
+overrides shared colors, then each theme can override both palettes. Compact
+changes spacing only. SVG presentation attributes and the saw color key use
+CSS variables directly so a palette change repaints mounted charts. The
+header uses enabled report filters as evidence that all reads succeeded,
+or the explicit home status. Settings makes no reads and shows no status.
+
+To add a theme, append its ID to `choices.theme`, supply its display label
+on the settings page and add theme and theme-plus-light selectors after the
+shared mode rules. Check both densities, Auto switching, saw colors, keyboard
+focus and text contrast against base, panel and strip. Run
+`npx vitest run tests/display.test.tsx` before the full suite.

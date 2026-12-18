@@ -10,14 +10,14 @@ export function HoursCharts({ trends, singleSaw }: { trends: HoursReport['trends
       <div className="chart"><ResponsiveContainer width="100%" height="100%"><ScatterChart margin={{ top: 10, right: 20, bottom: 25, left: 5 }} accessibilityLayer>
         <CartesianGrid strokeDasharray="3 3" />{x}<YAxis dataKey="hours" name="Total Hours Ran" unit=" h" />
         <ZAxis dataKey="minutes" name="Total Minutes ON" range={[25,180]} />
-        <Tooltip labelFormatter={v=>dateLabel(Number(v))} /><Scatter data={trends} fill="#168bd2" isAnimationActive={false} />
+        <Tooltip labelFormatter={v=>dateLabel(Number(v))} /><Scatter data={trends} fill="var(--series)" isAnimationActive={false} />
       </ScatterChart></ResponsiveContainer></div></section>}
     {(['hours','average'] as const).map(key=><section className="chart-panel" key={key}>
       <h2>{key === 'hours' ? 'Total' : 'Average'} Hours Ran</h2>
       <div className="chart"><ResponsiveContainer width="100%" height="100%"><LineChart data={trends} margin={{ top: 10, right: 20, bottom: 25, left: 5 }} accessibilityLayer>
         <CartesianGrid strokeDasharray="3 3" />{x}<YAxis unit=" h" domain={[0,'auto']} />
         <Tooltip labelFormatter={v=>dateLabel(Number(v))} formatter={v=>[Number(v).toFixed(2), key === 'hours' ? 'Total hours' : 'Average hours']} />
-        <Line type="linear" dataKey={key} stroke="#168bd2" strokeWidth={1.5} dot={trends.length === 1} isAnimationActive={false} />
+        <Line type="linear" dataKey={key} stroke="var(--series)" strokeWidth={1.5} dot={trends.length === 1} isAnimationActive={false} />
       </LineChart></ResponsiveContainer></div>
     </section>)}
     <details><summary>View daily chart data</summary><div className="table-scroll"><table><thead><tr><th>Date On</th><th>Total Hours Ran</th><th>Average Hours Ran</th>{singleSaw && <th>Total Minutes ON</th>}</tr></thead><tbody>{trends.map(d=><tr key={d.day}><td>{d.day}</td><td>{d.hours.toFixed(2)}</td><td>{d.average.toFixed(2)}</td>{singleSaw && <td>{d.minutes.toFixed(2)}</td>}</tr>)}</tbody></table></div></details>

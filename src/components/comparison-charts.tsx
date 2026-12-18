@@ -6,7 +6,7 @@ type Kind = 'bubble' | 'early-average' | 'early-total' | 'bar';
 export function sawColor(id: string) {
   let hash = 0;
   for (const char of id) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
-  return `hsl(${hash % 360} 60% 40%)`;
+  return `hsl(${(hash * 137) % 360} calc(var(--saturation) - ${(hash >>> 12) % 20}%) calc(var(--lightness) - ${(hash >>> 20) % 5}%))`;
 }
 const titles: Record<Kind, string> = {
   bubble: '# of Times Ran vs Avg Hours Ran', 'early-average': '# times Ran vs Avg times Changed Early',
@@ -33,16 +33,16 @@ export function ComparisonChart({ points, kind, averageHours }: { points: SawPoi
             {kind === 'bar' ? <BarChart data={data} margin={{ top: 20, right: 20, bottom: 55, left: 10 }} accessibilityLayer>
               <CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="sawNumber" interval={0} angle={-65} textAnchor="end" height={65} label={{ value: 'Saw', position: 'insideBottom', offset: -45 }} />
               <YAxis domain={[0,8]} unit=" h" /><Tooltip content={<PointTooltip />} />
-              <Bar dataKey="averageHours" name="Average Hours Ran" fill="#168bd2" isAnimationActive={false} />
+              <Bar dataKey="averageHours" name="Average Hours Ran" fill="var(--series)" isAnimationActive={false} />
             </BarChart> : <ScatterChart margin={{ top: 25, right: 25, bottom: 30, left: 30 }} accessibilityLayer>
               <CartesianGrid strokeDasharray="3 3" />
               <XAxis dataKey={xKey} name={xLabel} type="number" domain={[0,'auto']} label={{ value: xLabel, position: 'insideBottom', offset: -20 }} />
               <YAxis dataKey={yKey} name={yLabel} type="number" domain={kind === 'early-average' ? [0,1] : kind === 'bubble' ? [0,8] : [0,'auto']} label={{ value: yLabel, angle: -90, position: 'insideLeft', offset: -15 }} />
               {kind === 'bubble' && <ZAxis dataKey="bubbleSize" name="Avg Times Changed Early" domain={[0,1]} range={[30,300]} />}
               <Tooltip content={<PointTooltip />} />
-              {kind === 'bubble' && averageHours != null && <ReferenceLine y={averageHours} stroke="#776ba5" strokeDasharray="4 4" label={{ value: `Overall avg: ${averageHours.toFixed(2)} h`, position: 'insideTopRight' }} />}
+              {kind === 'bubble' && averageHours != null && <ReferenceLine y={averageHours} stroke="var(--reference)" strokeDasharray="4 4" label={{ value: `Overall avg: ${averageHours.toFixed(2)} h`, position: 'insideTopRight' }} />}
               <Scatter data={data.map(s => ({ ...s, bubbleSize: s.averageEarly ?? 0 }))} isAnimationActive={false}>
-                {data.map(s => <Cell key={s.sawId} fill={sawColor(s.sawId)} fillOpacity={0.75} stroke={s.averageEarly === null ? '#777' : sawColor(s.sawId)} />)}
+                {data.map(s => <Cell key={s.sawId} fill={sawColor(s.sawId)} fillOpacity={0.75} stroke={s.averageEarly === null ? 'var(--muted)' : sawColor(s.sawId)} />)}
               </Scatter>
             </ScatterChart>}
           </ResponsiveContainer>

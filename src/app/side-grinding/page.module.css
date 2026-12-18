@@ -1,4 +1,4 @@
-.panel { margin-top: 1.25rem; }
+.panel { margin-top: var(--gap); }
 .scroll { max-height: 70vh; }
 .table { min-width: 560px; }
 .table th, .table td { text-align: left; vertical-align: top; }

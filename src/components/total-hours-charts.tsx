@@ -24,14 +24,14 @@ export function TotalHoursChart({ points, kind }: { points: SawPoint[]; kind: 'b
             <ZAxis dataKey="bubbleSize" name="Avg Times Changed Early" domain={[0, 1]} range={[30, 300]} />
             <Tooltip content={<SawTooltip />} />
             <Scatter data={points.map(s => ({ ...s, bubbleSize: s.averageEarly ?? 0 }))} isAnimationActive={false}>
-              {points.map(s => <Cell key={s.sawId} fill={sawColor(s.sawId)} fillOpacity={0.75} stroke={s.averageEarly === null ? '#777' : sawColor(s.sawId)} />)}
+              {points.map(s => <Cell key={s.sawId} fill={sawColor(s.sawId)} fillOpacity={0.75} stroke={s.averageEarly === null ? 'var(--muted)' : sawColor(s.sawId)} />)}
             </Scatter>
           </ScatterChart> : <BarChart data={points} margin={{ top: 20, right: 20, bottom: 55, left: 10 }} accessibilityLayer>
             <CartesianGrid strokeDasharray="3 3" />
             <XAxis dataKey="sawNumber" interval={0} angle={-65} textAnchor="end" height={65} label={{ value: 'Saw Number', position: 'insideBottom', offset: -45 }} />
             <YAxis domain={[0, 5]} unit=" h" />
             <Tooltip content={<SawTooltip />} />
-            <Bar dataKey="longest" name="Longest Saw Ran" fill="#168bd2" isAnimationActive={false} />
+            <Bar dataKey="longest" name="Longest Saw Ran" fill="var(--series)" isAnimationActive={false} />
           </BarChart>}
         </ResponsiveContainer>
       </div>

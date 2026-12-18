@@ -1,7 +1,7 @@
-.panel { margin-top: 1.25rem; }
+.panel { margin-top: var(--gap); }
 .scroll { max-height: 70vh; }
 .table { min-width: 1050px; }
 .table th, .table td { text-align: left; vertical-align: top; }
 .table td { white-space: pre-wrap; overflow-wrap: anywhere; min-width: 90px; max-width: 280px; }
 .table td:nth-child(7) { text-align: right; }
-.table tfoot th, .table tfoot td { position: sticky; bottom: 0; top: auto; background: #eef4f0; font-weight: bold; border-top: 2px solid #398163; }
+.table tfoot th, .table tfoot td { position: sticky; bottom: 0; top: auto; background: var(--strip); font-weight: bold; border-top: 2px solid var(--accent); }
