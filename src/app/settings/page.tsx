@@ -1,5 +1,6 @@
 "use client";
 
+import { SourceState } from "../../components/source-state";
 import { useEffect, useState } from "react";
 import { choices, currentDisplay, defaults, saveDisplay, type Display } from "../../lib/display";
 
@@ -15,6 +16,7 @@ export default function Settings() {
   }
 
   return <>
+    <SourceState results={[]} />
     <h1>Settings</h1>
     <p className="intro">Changes apply immediately in this browser. Auto follows your device’s color scheme.</p>
     {(Object.keys(groups) as (keyof Display)[]).map(group =>

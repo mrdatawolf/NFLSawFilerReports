@@ -1,3 +1,4 @@
+import { SourceState } from '../../components/source-state';
 import { getSaws } from '../../lib/data/queries';
 import { getDetailChanges, getStaffNames } from '../../lib/data/saw-changes';
 import { buildDetailLog } from '../../lib/reports/saw-changes';
@@ -10,8 +11,11 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 export default async function Page({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const params = await searchParams;
-  const title = <h1>Saw Changes</h1>;
   const [saws, changes, users] = await Promise.all([getSaws(), getDetailChanges(), getStaffNames()]);
+  const title = <>
+    <SourceState results={[saws, changes, users]} />
+    <h1>Saw Changes</h1>
+  </>;
   if (!saws.ok) return <>{title}<DataStatus result={saws} /></>;
   if (!changes.ok) return <>{title}<DataStatus result={changes} /></>;
   if (!users.ok) return <>{title}<DataStatus result={users} /></>;

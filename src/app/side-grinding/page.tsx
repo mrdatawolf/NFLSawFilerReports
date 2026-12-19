@@ -1,3 +1,4 @@
+import { SourceState } from '../../components/source-state';
 import { getSaws } from '../../lib/data/queries';
 import { getSideGrinding } from '../../lib/data/side-grinding';
 import { filterSideGrinding } from '../../lib/reports/side-grinding';
@@ -10,8 +11,11 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 export default async function Page({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const params = await searchParams;
-  const title = <h1>Side Grinding</h1>;
   const [saws, grinding] = await Promise.all([getSaws(), getSideGrinding()]);
+  const title = <>
+    <SourceState results={[saws, grinding]} />
+    <h1>Side Grinding</h1>
+  </>;
   if (!saws.ok) return <>{title}<DataStatus result={saws} /></>;
   if (!grinding.ok) return <>{title}<DataStatus result={grinding} /></>;
   const { filters, error } = readFilters(params);

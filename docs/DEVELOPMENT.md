@@ -251,9 +251,18 @@ usable. No preferences travel to the server.
 In `src/app/globals.css`, SCADA Dark and Normal are the base tokens. Light
 overrides shared colors, then each theme can override both palettes. Compact
 changes spacing only. SVG presentation attributes and the saw color key use
-CSS variables directly so a palette change repaints mounted charts. The
-header uses enabled report filters as evidence that all reads succeeded,
-or the explicit home status. Settings makes no reads and shows no status.
+CSS variables directly so a palette change repaints mounted charts.
+
+Every new page must render exactly one `SourceState` on all return paths. Pass
+all page reads as `results={[saws, changes]}`, or `results={[]}` for a page
+without reads such as Settings. The hidden `data-source-state` marker is
+`available` when all reads succeed (including empty results and invalid
+filters), `unavailable` if any fail, and `none` without reads. The fixed footer
+uses only this marker to show ONLINE or DATA UNAVAILABLE at page load. A
+missing marker or `none` hides both labels. There is no polling. The server
+shell imports the version from `package.json` at build time and renders only
+the version string with a leading v. Body and scroll padding reserve the
+footer height in both densities.
 
 To add a theme, append its ID to `choices.theme`, supply its display label
 on the settings page and add theme and theme-plus-light selectors after the

@@ -1,7 +1,7 @@
 # TASK-010: Explicit data-source status in a fixed status footer with app version
 
 Owner role: Implementation (UX)
-Assigned agent: TBD
+Assigned agent: OpenAI Codex
 Proposed by: Claude
 Proposed date: 2026-12-18
 Approved by: Patrick
@@ -189,8 +189,119 @@ None.
 
 ## Implementation handoff
 
-Not started.
+Task: TASK-010
+Implementer: OpenAI Codex
+Date: 2026-12-18
+
+### Changes made
+
+- Added src/components/source-state.tsx. Each page passes all read results
+  or an empty array for Settings. Updated src/app/page.tsx,
+  src/app/{settings,saw-changes,side-grinding}/page.tsx and
+  src/components/{hours,comparison,total-hours}-report.tsx.
+- Updated src/components/data-status.tsx to render failures only.
+- Extracted client navigation into src/components/dashboard-navigation.tsx.
+  src/components/dashboard-shell.tsx now renders the footer and package
+  version on the server. Updated src/app/globals.css for marker visibility,
+  fixed positioning and reserved space.
+- Added tests/status-footer.test.tsx and updated this task and development guide.
+
+### Validation performed
+
+From repository root with `source ~/.nvm/nvm.sh && nvm use` (26.14.0):
+
+- `npm run test:data` passed 9 tests. `npm run typecheck` passed.
+  `npm test` passed 101 tests in 14 files including 25 new tests.
+  `npm run build` passed. Repeated types and tests after mocking client
+  charts in the new render suite to avoid server sizing warnings.
+- `npm run db:fake` generated the demo. Started these production servers
+  and stopped both after checking them.
+
+      SAW_DB_PATH=data/fake-db.sqlite3 node_modules/.bin/next start -H 127.0.0.1 -p 3410
+      SAW_DB_PATH=data/task010-missing.sqlite3 node_modules/.bin/next start -H 127.0.0.1 -p 3411
+
+- `node /tmp/t10.cjs` (temporary Playwright script using system Chromium)
+  passed all 72 combinations of nine pages, both sources, 1440×850 and
+  375×850, Normal and Compact. Checked visible status, v0.1.0, fixed bottom
+  position, document width, end scrolling and mobile Menu open/close.
+  `git diff --check` passed.
+
+### Acceptance criteria evidence
+
+The render suite checks one marker, footer version against package.json,
+header absence of status, failure alerts, invalid dates and future dates.
+Settings showed version alone. The server-only shell keeps package metadata
+out of client imports. No live region was added. At the end of unfiltered
+/saw-changes the final row met the sticky totals without overlap. The table
+scroll region ended 19.95–32.89 px above the footer.
+
+Computed Chromium text contrast against the strip (ratios to 1):
+
+| Theme | Mode | Online | Unavailable | Version |
+| --- | --- | ---: | ---: | ---: |
+| SCADA | Dark | 6.58 | 7.43 | 9.19 |
+| SCADA | Light | 5.58 | 6.12 | 11.69 |
+| Classic | Dark | 6.30 | 7.12 | 10.13 |
+| Classic | Light | 6.19 | 6.79 | 11.24 |
+| High Performance | Dark | 9.93 | 6.83 | 9.93 |
+| High Performance | Light | 10.95 | 5.45 | 10.95 |
+
+### Assumptions and deviations
+
+Home ignores search parameters, so its invalid-date case checks continued
+availability without expecting validation. Status describes page load only.
+Read-only .git prevented git mv and git checkout -- next-env.d.ts. Used
+working-tree mv for lifecycle moves and restored the initially clean file
+with `git show HEAD:next-env.d.ts > next-env.d.ts`. No scope changes.
+
+### Unresolved risks
+
+Browser coverage was limited to Chromium. Screen reader speech was not
+manually tested. Recharts logged sizing warnings during server rendering.
+
+### Documentation updated
+
+docs/DEVELOPMENT.md describes marker usage, version source and footer layout.
 
 ## Review
 
-Not reviewed.
+Reviewer: Claude (QA), 2026-12-18. Human final review pending.
+
+Independent validation on Node 26.14.0, production build, demo database
+(`npm run db:fake`) on port 3100 and a missing database on port 3101,
+headless Chromium:
+
+- `npm run typecheck` pass; `npm test` 101/101 pass (14 files, 25 new);
+  `npm run build` pass. No hard-coded colors in `src/`; no test references
+  `Examples/`. Queries, report logic, `DataResult`, and retry behavior
+  unchanged.
+- Code: `SourceState` derives `available | unavailable | none` only from the
+  page's `DataResult`s; every data page and `/settings` render it. The
+  header no longer contains status; the TASK-008 `:has()` inference rules are
+  gone and the footer rules key only on `[data-source-state]`. The version is
+  imported in the server-only shell, so only the string reaches the browser.
+- Browser checks (all pass):
+  - Demo DB, 8 data pages: footer fixed to the bottom, ONLINE, `v0.1.0`, no
+    header status, no "Data source available." line.
+  - Missing DB, 8 data pages: DATA UNAVAILABLE plus the page's failure alert.
+  - Invalid filter (`startDate=2026-02-30`), 7 report pages: stays ONLINE.
+  - `/settings`: neither status, version shown; client-side navigation from
+    Settings to a report updates the footer to ONLINE.
+  - Footer clearance: end of `/saw-changes` (3,144 rows, sticky totals row
+    clears footer by 34 px), `/side-grinding`, and `/hours-ran` with all
+    disclosures opened (16 px normal, 10 px compact).
+  - Footer text contrast >= 4.5:1 for ONLINE, DATA UNAVAILABLE, and version in
+    all 6 theme x mode combinations.
+  - 375 px in both densities: no horizontal overflow on 9 routes, Menu toggle
+    works, footer visible.
+  - No page errors.
+- Screenshots reviewed: `/saw-changes` bottom, `/hours-ran` bottom, mobile
+  with menu open.
+
+Findings: none blocking. Nit: the footer CSS
+(`main:has(...) + .status-footer`) relies on the footer being the next
+sibling of `main` in `dashboard-shell.tsx`. This is not stated in
+`docs/DEVELOPMENT.md`, and the tests render static HTML so they would not
+catch a reordered shell. Low risk; worth a one-line comment or doc note.
+
+Verdict: acceptance criteria met. Ready for human final review.

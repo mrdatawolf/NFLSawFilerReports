@@ -1,3 +1,4 @@
+import { SourceState } from './source-state';
 import { getSaws } from '../lib/data/queries';
 import { getEarlyChanges } from '../lib/data/early-changes';
 import { aggregateEarly, type SawPoint } from '../lib/reports/early-changes';
@@ -7,8 +8,11 @@ import { ReportFilters } from './report-filters';
 import { ComparisonChart } from './comparison-charts';
 
 export async function ComparisonReportPage({ params, early = false }: { params: SearchParams; early?: boolean }) {
-  const title = <h1>{early ? 'Early Changes' : 'Times Ran vs Avg Hours Ran'}</h1>;
   const [saws, changes] = await Promise.all([getSaws(), getEarlyChanges()]);
+  const title = <>
+    <SourceState results={[saws, changes]} />
+    <h1>{early ? 'Early Changes' : 'Times Ran vs Avg Hours Ran'}</h1>
+  </>;
   if (!saws.ok) return <>{title}<DataStatus result={saws} /></>;
   if (!changes.ok) return <>{title}<DataStatus result={changes} /></>;
   const { filters, error } = readFilters(params);

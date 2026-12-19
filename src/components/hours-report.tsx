@@ -1,3 +1,4 @@
+import { SourceState } from './source-state';
 import Link from 'next/link';
 import { getSaws } from '../lib/data/queries';
 import { getHoursChanges } from '../lib/data/hours-ran';
@@ -7,7 +8,10 @@ import { ReportFilters } from './report-filters';
 import { HoursCharts } from './hours-charts';
 export async function HoursReportPage({ params, singleSaw = false }: { params: SearchParams; singleSaw?: boolean }) {
   const [saws, changes] = await Promise.all([getSaws(), getHoursChanges()]);
-  const title = <h1># Hours Ran - {singleSaw ? 'Saw' : 'All Saws'}</h1>;
+  const title = <>
+    <SourceState results={[saws, changes]} />
+    <h1># Hours Ran - {singleSaw ? 'Saw' : 'All Saws'}</h1>
+  </>;
   if (!saws.ok) return <>{title}<DataStatus result={saws} /></>;
   if (!changes.ok) return <>{title}<DataStatus result={changes} /></>;
   const { filters, error } = readFilters(params, singleSaw ? saws.data[0]?.id : '');
