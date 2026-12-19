@@ -7,8 +7,7 @@ import { DashboardShell } from '../src/components/dashboard-shell';
 vi.mock('../src/components/comparison-charts', () => ({ ComparisonChart: ({ points, kind }: { points: unknown[]; kind: string }) => <div data-kind={kind}>{JSON.stringify(points)}</div> }));
 afterEach(() => vi.unstubAllEnvs());
 for (const [route, Page, kinds] of [['/times-ran',TimesPage,['bubble','bar']],['/early-changes',EarlyPage,['early-average','early-total']]] as const) {
-  test(`${route} renders real data, GET controls, validation and empty states`, async () => {
-    vi.stubEnv('SAW_DB_PATH','Examples/app-db.sqlite3');
+  test(`${route} renders fixture data, GET controls, validation and empty states`, async () => {
     const render = async (params = {}) => renderToStaticMarkup(await Page({ searchParams:Promise.resolve(params) }));
     const html = await render();
     expect(html).toContain(`action="${route}"`); expect(html).toContain('method="get"'); expect(html).not.toContain('disabled=""');

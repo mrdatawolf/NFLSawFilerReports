@@ -19,7 +19,7 @@ architecture decision behind this stack.
 - `src/lib/data/database.ts`: server-only read-only connection and retry handling.
 - `src/lib/data/queries.ts`: typed Saw, Form, horizontal/vertical change, and
   Comment queries. Changes include joined comment labels/descriptions.
-- `tests/`: example-database integration tests and simulated busy/locked failures.
+- `tests/`: synthetic SQLite integration tests and simulated busy/locked failures.
 - `Examples/`: sensitive example SQLite database and report reference images;
   never served as public/static files.
 - `docs/`: project guidance, decisions, and workflow documentation.
@@ -49,7 +49,21 @@ The home page retains disabled filter shells; report pages enable all filters.
 If a native driver prebuild is unavailable, installation requires Python 3,
 a C/C++ compiler, make, and the matching Node.js development headers.
 
-The default source is `Examples/app-db.sqlite3`; configuration is optional:
+### Choose a database
+
+For a fictional dashboard on a fresh clone, run these commands after installation.
+
+```sh
+npm run db:fake
+SAW_DB_PATH=data/fake-db.sqlite3 npm run dev
+```
+
+Each generation replaces the ignored demo file. Keep real data elsewhere.
+The project's `.env` also sets `SAW_DB_PATH`. The command-line value above
+overrides it for that process. To keep using the demo, set the same value
+in `.env.local` and restart. Try DEMO-01 across 2024 and early 2025.
+
+For a real database, the default source is `Examples/app-db.sqlite3`; configuration is optional:
 
 ```sh
 cp .env.example .env.local
@@ -70,7 +84,7 @@ A missing/unreadable/invalid database displays â€œData temporarily unavailableâ€
 the application never creates a missing database.
 
 ```sh
-npm run test:data   # Narrow integration suite first; always uses the example DB
+npm run test:data   # Narrow integration suite first; uses the generated fixture
 npm test            # Integration plus simulated retry and page-render tests
 npm run typecheck   # Strict TypeScript checking
 npm run build       # Production compilation
@@ -127,9 +141,22 @@ alongside dependency changes.
 ## Testing philosophy
 
 Run the narrow data tests before the full suite, types, and production build.
-Integration tests compare all five query results with direct read-only SELECTs
-against `Examples/app-db.sqlite3`, including comment joins and boolean mapping.
-They verify its SHA-256 is unchanged. Source switching, rejected writes, real
+Vitest global setup creates a temporary SQLite file with a small fixed dataset,
+overrides `SAW_DB_PATH` for workers and removes the directory at teardown.
+The suite needs no local data. Direct read-only SELECTs check field mappings,
+comment joins and flags. Hash checks verify that reads leave the file unchanged.
+
+Edit literal rows in `tests/fixtures/build-test-db.mjs`. Keep identifiers and
+staff fictional. Recalculate totals by hand in its comments, in
+`tests/fixtures/expected.ts` and in affected tests.
+
+The demo uses a separate fixed-seed dataset
+in `tests/fixtures/demo.mjs` and shares the schema and database builder.
+Run `npm run db:fake` after demo changes. For schema changes, update
+`tests/fixtures/schema.sql` with reviewed
+table and index DDL only. Never include a data dump or a generated binary.
+
+Source switching, rejected writes, real
 exclusive-lock recovery, and WAL reads use only disposable files under the OS
 temporary directory. Simulated errors verify exact retry counts/backoff, handle
 closure, read-only options, recovery, and rendered unavailable text on the home

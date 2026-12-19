@@ -1,16 +1,14 @@
-import { afterEach, expect, test, vi } from 'vitest';
+import { expect, test } from 'vitest';
 import Database from 'better-sqlite3';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { getSideGrinding } from '../src/lib/data/side-grinding';
 import { filterSideGrinding, type SideGrindingRow } from '../src/lib/reports/side-grinding';
 const filters = { saw: '', benchman: '', startDate: '', endDate: '' };
-afterEach(() => vi.unstubAllEnvs());
-test('query retains every source record, joined saw and verbatim measurements without changing example', async () => {
-  vi.stubEnv('SAW_DB_PATH', 'Examples/app-db.sqlite3');
-  const hash = () => createHash('sha256').update(readFileSync('Examples/app-db.sqlite3')).digest('hex');
+test('query retains every source record, joined saw and verbatim measurements without changing fixture', async () => {
+  const hash = () => createHash('sha256').update(readFileSync(process.env.SAW_DB_PATH!)).digest('hex');
   const before = hash();
-  const db = new Database('Examples/app-db.sqlite3', { readonly: true, fileMustExist: true });
+  const db = new Database(process.env.SAW_DB_PATH!, { readonly: true, fileMustExist: true });
   try {
     const schema = db.prepare('PRAGMA table_info(SideGrinding)').all() as {name: string}[];
     expect(schema.map(c => c.name)).toContain('filer');
@@ -20,7 +18,7 @@ test('query retains every source record, joined saw and verbatim measurements wi
     const source = db.prepare('SELECT * FROM SideGrinding').all() as SideGrindingRow[];
     const saws = db.prepare('SELECT id, sawNumber FROM Saw').all() as {id: string; sawNumber: string}[];
     const numbers = new Map(saws.map(s => [s.id, s.sawNumber]));
-    expect(result.data).toHaveLength(506);
+    expect(result.data).toHaveLength(4);
     expect(result.data).toEqual(source.map(r => ({formId:r.formId,sawId:r.sawId,createdAt:r.createdAt,filer:r.filer,sideClearanceLeft:r.sideClearanceLeft,sideClearanceRight:r.sideClearanceRight,kerf:r.kerf,sawNumber:numbers.get(r.sawId) ?? null})));
     const chosen = source.find(r => r.filer.trim())!;
     const day = new Date(chosen.createdAt).toISOString().slice(0,10);
@@ -29,7 +27,7 @@ test('query retains every source record, joined saw and verbatim measurements wi
       const expected = source.filter(r => (!f.saw || r.sawId===f.saw) && (!f.benchman || (r.filer.trim()?`name:${r.filer.trim().toUpperCase()}`:'unknown:')===f.benchman) && (!f.startDate || new Date(r.createdAt).toISOString().slice(0,10)>=f.startDate) && (!f.endDate || new Date(r.createdAt).toISOString().slice(0,10)<=f.endDate));
       const actual = filterSideGrinding(result.data,f);
       expect(actual.map(r=>r.formId).sort()).toEqual(expected.map(r=>r.formId).sort());
-      expect(actual.length).toBeGreaterThan(0); expect(actual.length).toBeLessThan(506);
+      expect(actual.length).toBeGreaterThan(0); expect(actual.length).toBeLessThan(4);
     }
   } finally { db.close(); }
   expect(hash()).toBe(before);

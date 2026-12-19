@@ -1,14 +1,13 @@
+import { DashboardShell } from "../src/components/dashboard-shell";
 import React from 'react';
 import { afterEach, expect, test, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import Page from '../src/app/times-ran-vs-total-hours/page';
 import HoursPage from '../src/app/hours-ran/page';
-import { getHoursChanges } from '../src/lib/data/hours-ran';
-import { getEarlyChanges } from '../src/lib/data/early-changes';
-import { getSaws } from '../src/lib/data/queries';
-import { aggregate, benchmanKey, deriveRun, readFilters, type SearchParams } from '../src/lib/reports/hours-ran';
-import { aggregateEarly, type SawPoint } from '../src/lib/reports/early-changes';
-import { DashboardShell } from '../src/components/dashboard-shell';
+import type { SearchParams } from '../src/lib/reports/hours-ran';
+import type { SawPoint } from '../src/lib/reports/early-changes';
+import { reportCases } from './fixtures/expected';
+
 const captured = vi.hoisted(() => new Map<string, SawPoint[]>());
 vi.mock('../src/components/total-hours-charts', () => ({ TotalHoursChart: ({ points, kind }: { points: SawPoint[]; kind: string }) => {
   captured.set(kind, points); return <div data-chart={kind} />;
@@ -17,22 +16,10 @@ vi.mock('../src/components/hours-charts', () => ({ HoursCharts: () => <div /> })
 afterEach(() => { vi.unstubAllEnvs(); captured.clear(); });
 const render = async (params: SearchParams = {}) => renderToStaticMarkup(await Page({ searchParams: Promise.resolve(params) }));
 
-test('real table and both chart datasets exactly match shared hours and early aggregates under each filter', async () => {
-  vi.stubEnv('SAW_DB_PATH', 'Examples/app-db.sqlite3');
-  const [changes, early, saws] = await Promise.all([getHoursChanges(), getEarlyChanges(), getSaws()]);
-  if (!changes.ok || !early.ok || !saws.ok) throw new Error('Example unavailable');
-  const sample = changes.data.find(r => r.benchman?.trim() && deriveRun(r))!;
-  const day = deriveRun(sample)!.createdDay;
-  const cases: SearchParams[] = [{}, { saw: sample.sawId }, { benchman: benchmanKey(sample.benchman) },
-    { startDate: day, endDate: day },
-    { saw: sample.sawId, benchman: benchmanKey(sample.benchman), startDate: day, endDate: day }];
-  for (const params of cases) {
+test('table and both chart datasets match fixture totals under each filter', async () => {
+  for (const [params, expected] of reportCases) {
     captured.clear();
     const html = await render(params);
-    const filters = readFilters(params).filters;
-    const expected = aggregate(changes.data, filters).summaries;
-    expect(expected.length).toBeGreaterThan(0);
-    const expectedEarly = aggregateEarly(early.data, filters).summaries;
     const points = captured.get('bubble')!;
     expect(points).toEqual(captured.get('longest'));
     expect(points).toHaveLength(expected.length);
@@ -40,7 +27,7 @@ test('real table and both chart datasets exactly match shared hours and early ag
     for (const s of expected) {
       const point = points.find(p => p.sawId === s.sawId)!;
       expect(point).toMatchObject(s);
-      expect(point).toMatchObject(expectedEarly.find(p => p.sawId === s.sawId)!);
+      expect(point).toMatchObject({ averageEarly:s.early/s.known, averageHours:s.hours/s.times, sawNumber:s.sawId.replace("saw-", "DEMO-") });
       expect(point.longest).toBeLessThanOrEqual(5);
       const label = renderToStaticMarkup(<>{point.sawNumber}</>);
       expect(html).toContain(`<td>${label}</td><td>${s.hours.toFixed(2)}</td><td>${point.early}</td><td>${s.times}</td>`);
@@ -50,7 +37,6 @@ test('real table and both chart datasets exactly match shared hours and early ag
 });
 
 test('GET controls, navigation, invalid selections, empty results and unavailable data', async () => {
-  vi.stubEnv('SAW_DB_PATH', 'Examples/app-db.sqlite3');
   const html = await render();
   expect(html).toContain('action="/times-ran-vs-total-hours"');
   expect(html).toContain('method="get"');
