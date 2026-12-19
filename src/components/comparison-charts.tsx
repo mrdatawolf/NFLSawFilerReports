@@ -29,7 +29,7 @@ export function ComparisonChart({ points, kind, averageHours }: { points: SawPoi
     {!data.length ? <p>No known early-change flags match these filters.</p> :
       <div className="chart" style={{ height: kind === 'bubble' || kind === 'early-average' ? 360 : 300, overflowX: kind === 'bar' ? 'auto' : undefined }}>
         <div style={{ height: '100%', minWidth: kind === 'bar' ? Math.max(400, data.length * 26) : 0 }}>
-          <ResponsiveContainer width="100%" height="100%">
+          <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 1, height: 1 }}>
             {kind === 'bar' ? <BarChart data={data} margin={{ top: 20, right: 20, bottom: 55, left: 10 }} accessibilityLayer>
               <CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="sawNumber" interval={0} angle={-65} textAnchor="end" height={65} label={{ value: 'Saw', position: 'insideBottom', offset: -45 }} />
               <YAxis domain={[0,8]} unit=" h" /><Tooltip content={<PointTooltip />} />

@@ -16,7 +16,7 @@ export function TotalHoursChart({ points, kind }: { points: SawPoint[]; kind: 'b
     {bubble && <p className="chart-help">Bubble area = 30 + 270 × Avg Times Changed Early (0–1). Zero and unknown averages use the minimum size; unknown flags have a gray outline. Color identifies the saw.</p>}
     <div className="chart" style={{ height: bubble ? 360 : 300, overflowX: bubble ? undefined : 'auto' }}>
       <div style={{ height: '100%', minWidth: bubble ? 0 : Math.max(400, points.length * 26) }}>
-        <ResponsiveContainer width="100%" height="100%">
+        <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 1, height: 1 }}>
           {bubble ? <ScatterChart margin={{ top: 25, right: 25, bottom: 30, left: 30 }} accessibilityLayer>
             <CartesianGrid strokeDasharray="3 3" />
             <XAxis dataKey="times" name="Times Ran" type="number" domain={[0, 'auto']} label={{ value: 'Times Ran', position: 'insideBottom', offset: -20 }} />
